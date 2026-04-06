@@ -76,6 +76,7 @@ class AlarmScheduler(private val context: Context) {
             putExtra("ALARM_ID", alarm.id)
             putExtra("ACTIVITY_NAME", alarm.activityName)
             putExtra("NOTES", alarm.notes)
+            putExtra("DURATION_MINUTES", alarm.durationMinutes)
         }
         return PendingIntent.getBroadcast(
             context,

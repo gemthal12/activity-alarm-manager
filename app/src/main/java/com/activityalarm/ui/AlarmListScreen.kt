@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -118,8 +119,8 @@ fun AlarmListScreen(viewModel: AlarmViewModel) {
         AddEditAlarmDialog(
             alarm = editingAlarm,
             onDismiss = { viewModel.dismissDialog() },
-            onSave = { name, hour, minute, days, notes ->
-                viewModel.saveAlarm(name, hour, minute, days, notes)
+            onSave = { name, hour, minute, days, notes, durationMinutes ->
+                viewModel.saveAlarm(name, hour, minute, days, notes, durationMinutes)
             }
         )
     }
@@ -234,6 +235,24 @@ fun AlarmCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (alarm.durationMinutes > 0) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.Lock,
+                                contentDescription = "Focus mode",
+                                modifier = Modifier.size(12.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "Focus: ${alarm.durationMinutes} min",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
                     if (alarm.notes.isNotBlank()) {
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(

@@ -13,6 +13,7 @@ data class Alarm(
     val isEnabled: Boolean = true,
     val repeatDays: String = "", // Comma-separated day indices: "0,1,2,3,4,5,6" (Sun-Sat)
     val notes: String = "",
+    val durationMinutes: Int = 0, // Focus mode duration in minutes (0 = no focus mode)
     val createdAt: Long = System.currentTimeMillis()
 ) {
     fun getFormattedTime(): String {
