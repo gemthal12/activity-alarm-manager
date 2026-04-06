@@ -39,6 +39,7 @@ class FocusModeService : Service() {
     private var countDownTimer: CountDownTimer? = null
     private var activityName: String = "Activity"
     private var durationMinutes: Int = 30
+    private var endTimeMs: Long = 0L
     private var monitorThread: Thread? = null
     private var isRunning = false
 
@@ -47,6 +48,8 @@ class FocusModeService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         activityName = intent?.getStringExtra("ACTIVITY_NAME") ?: "Activity"
         durationMinutes = intent?.getIntExtra("DURATION_MINUTES", 30) ?: 30
+
+        endTimeMs = System.currentTimeMillis() + durationMinutes * 60 * 1000L
 
         createNotificationChannel()
         startForeground(NOTIFICATION_ID, createNotification(durationMinutes))
@@ -112,6 +115,7 @@ class FocusModeService : Service() {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             putExtra("ACTIVITY_NAME", activityName)
             putExtra("DURATION_MINUTES", durationMinutes)
+            putExtra("END_TIME_MS", endTimeMs)
         }
         startActivity(focusIntent)
     }
@@ -157,6 +161,7 @@ class FocusModeService : Service() {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             putExtra("ACTIVITY_NAME", activityName)
             putExtra("DURATION_MINUTES", durationMinutes)
+            putExtra("END_TIME_MS", endTimeMs)
         }
         val pendingIntent = PendingIntent.getActivity(
             this, 0, focusIntent,

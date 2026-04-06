@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -47,12 +48,6 @@ class FocusModeActivity : ComponentActivity() {
     private var totalDurationMs: Long = 0L
     private var endTimeMs: Long = 0L
 
-    private val tickReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            // Handled by compose recomposition via remainingMs state
-        }
-    }
-
     private val finishReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             finish()
@@ -62,10 +57,22 @@ class FocusModeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Block back button/gesture during focus mode
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // Intentionally empty — block back navigation during focus mode
+            }
+        })
+
         activityName = intent.getStringExtra("ACTIVITY_NAME") ?: "Activity"
         val durationMinutes = intent.getIntExtra("DURATION_MINUTES", 30)
         totalDurationMs = durationMinutes * 60 * 1000L
-        endTimeMs = System.currentTimeMillis() + totalDurationMs
+
+        // Use end time from service if available, otherwise compute from duration
+        endTimeMs = intent.getLongExtra("END_TIME_MS", 0L)
+        if (endTimeMs <= 0L) {
+            endTimeMs = System.currentTimeMillis() + totalDurationMs
+        }
 
         registerReceiver(
             finishReceiver,
@@ -103,11 +110,6 @@ class FocusModeActivity : ComponentActivity() {
         } catch (_: IllegalArgumentException) {
             // Already unregistered
         }
-    }
-
-    @Deprecated("Use onBackPressedDispatcher")
-    override fun onBackPressed() {
-        // Block back button during focus mode
     }
 }
 
