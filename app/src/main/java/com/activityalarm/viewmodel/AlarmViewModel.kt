@@ -60,7 +60,8 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
         hour: Int,
         minute: Int,
         repeatDays: List<Int>,
-        notes: String
+        notes: String,
+        durationMinutes: Int = 0
     ) {
         viewModelScope.launch {
             val repeatDaysString = repeatDays.joinToString(",")
@@ -72,7 +73,8 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
                     hour = hour,
                     minute = minute,
                     repeatDays = repeatDaysString,
-                    notes = notes
+                    notes = notes,
+                    durationMinutes = durationMinutes
                 )
                 repository.updateAlarm(updatedAlarm)
                 scheduler.cancelAlarm(existingAlarm)
@@ -83,7 +85,8 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
                     hour = hour,
                     minute = minute,
                     repeatDays = repeatDaysString,
-                    notes = notes
+                    notes = notes,
+                    durationMinutes = durationMinutes
                 )
                 val id = repository.insertAlarm(newAlarm).toInt()
                 val alarmWithId = newAlarm.copy(id = id)

@@ -48,11 +48,13 @@ import com.activityalarm.data.Alarm
 fun AddEditAlarmDialog(
     alarm: Alarm?,
     onDismiss: () -> Unit,
-    onSave: (name: String, hour: Int, minute: Int, repeatDays: List<Int>, notes: String) -> Unit
+    onSave: (name: String, hour: Int, minute: Int, repeatDays: List<Int>, notes: String, durationMinutes: Int) -> Unit
 ) {
     val isEditing = alarm != null
     var activityName by remember { mutableStateOf(alarm?.activityName ?: "") }
     var notes by remember { mutableStateOf(alarm?.notes ?: "") }
+    var durationMinutes by remember { mutableStateOf(alarm?.durationMinutes ?: 0) }
+    val durationOptions = listOf(0, 15, 30, 45, 60, 90, 120)
     val selectedDays = remember {
         mutableStateListOf<Int>().apply {
             alarm?.getRepeatDaysList()?.let { addAll(it) }
@@ -160,6 +162,56 @@ fun AddEditAlarmDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
+                // Focus Mode Duration
+                Text(
+                    text = "Focus Mode Duration",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.align(Alignment.Start)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Lock phone during activity (calls & messages still work)",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.Start)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    durationOptions.forEach { minutes ->
+                        val isSelected = durationMinutes == minutes
+                        val label = if (minutes == 0) "Off" else "${minutes}m"
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(
+                                    if (isSelected) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.surfaceVariant
+                                )
+                                .clickable { durationMinutes = minutes }
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = label,
+                                color = if (isSelected)
+                                    MaterialTheme.colorScheme.onPrimary
+                                else
+                                    MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.Medium,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
                 // Notes
                 OutlinedTextField(
                     value = notes,
@@ -190,7 +242,8 @@ fun AddEditAlarmDialog(
                                     timePickerState.hour,
                                     timePickerState.minute,
                                     selectedDays.toList(),
-                                    notes.trim()
+                                    notes.trim(),
+                                    durationMinutes
                                 )
                             }
                         },
