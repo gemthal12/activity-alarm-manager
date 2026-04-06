@@ -2,6 +2,12 @@
 
 An Android app for managing multiple alarms to control and organize your daily activities.
 
+## Screenshots
+
+| Alarm List | Add Alarm | Empty State |
+|:---:|:---:|:---:|
+| ![Alarm List](screenshots/alarm_list.png) | ![Add Alarm](screenshots/add_alarm.png) | ![Empty State](screenshots/empty_state.png) |
+
 ## Features
 
 - **Create Activity Alarms** - Set alarms with custom activity names (e.g., "Morning Exercise", "Study Time", "Meditation")
